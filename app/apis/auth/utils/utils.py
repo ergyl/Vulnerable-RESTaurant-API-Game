@@ -99,6 +99,11 @@ def create_user_if_not_exists(
     except UserAlreadyExistsException:
         return None
 
+def is_staff(user: User):
+    return user.role == UserRole.CHEF or user.role == UserRole.STAFF
+
+def is_chef(user: User):
+    return user.role == UserRole.CHEF
 
 def update_user(db, username: str, user):
     db_user = get_user_by_username(db, username)

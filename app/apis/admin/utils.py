@@ -1,6 +1,5 @@
 import subprocess
 
-
 def get_disk_usage(parameters: str):
     command = "df -h " + parameters
 

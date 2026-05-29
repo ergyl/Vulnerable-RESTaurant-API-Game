@@ -20,8 +20,33 @@ def get_disk_usage_stats(
 ):
     if current_user.role != UserRole.CHEF.value:
         raise HTTPException(
-            status_code=403, detail="Only Chef is authorized to get current disk stats!"
+            status_code=403, 
+            detail="Only Chef is authorized to get current disk stats!"
         )
 
-    usage = get_disk_usage(parameters)
-    return DiskUsage(output=usage)
+_ALLOWED_DF_FLAGS = {
+    "-a",
+    "-h",
+    "-H",
+    "-i",
+    "-k",
+    "-l",
+    "-P",
+    "-T",
+    "--all",
+    "--human-readable",
+    "--inodes",
+    "--local",
+    "--portability",
+    "--total",
+}
+   # validate parameters before executing the command
+    for param in parameters.split():
+        if param not in _ALLOWED_DF_FLAGS:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid df parameter ####"
+            )
+            
+            usage = get_disk_usage(parameters)
+            return DiskUsage(output=usage)

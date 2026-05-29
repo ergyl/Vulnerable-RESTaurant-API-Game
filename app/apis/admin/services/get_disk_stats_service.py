@@ -20,33 +20,32 @@ def get_disk_usage_stats(
 ):
     if current_user.role != UserRole.CHEF.value:
         raise HTTPException(
-            status_code=403, 
+            status_code=403,
             detail="Only Chef is authorized to get current disk stats!"
         )
 
-_ALLOWED_DF_FLAGS = {
-    "-a",
-    "-h",
-    "-H",
-    "-i",
-    "-k",
-    "-l",
-    "-P",
-    "-T",
-    "--all",
-    "--human-readable",
-    "--inodes",
-    "--local",
-    "--portability",
-    "--total",
-}
-   # validate parameters before executing the command
-    for param in parameters.split():
+    _ALLOWED_DF_FLAGS = {
+        "-a", "-h", "-H", "-i", "-k", "-l", "-P", "-T",
+        "--all", "--human-readable", "--inodes",
+        "--local", "--portability", "--total",
+    }
+
+    import shlex
+
+    # ✅ validate BEFORE calling utility
+    for param in shlex.split(parameters):
         if param not in _ALLOWED_DF_FLAGS:
             raise HTTPException(
                 status_code=400,
-                detail="Invalid df parameter ####"
+                detail="Invalid df parameter"
             )
-            
-            usage = get_disk_usage(parameters)
-            return DiskUsage(output=usage)
+
+    try:
+        usage = get_disk_usage(parameters)
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid df parameter"
+        )
+
+    return DiskUsage(output=usage)
